@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick Quiz</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font:16px/1.5 system-ui,sans-serif;background:linear-gradient(135deg,#eef2ff,#e0e7ff);color:#17212b}main{width:min(100%,480px);padding:28px;background:white;border-radius:20px;box-shadow:0 15px 50px #312e8120}h1{text-align:center;color:#4338ca}h2{font-size:22px}progress{width:100%;accent-color:#4f46e5}button{font:inherit;padding:12px;border-radius:10px;cursor:pointer;width:100%;border:1px solid #cbd5e1;background:#f8fafc;text-align:left}#answers{display:grid;gap:10px}button:disabled{cursor:default}button:not(:disabled):hover{border-color:#4f46e5}button:focus-visible{outline:3px solid #818cf8;outline-offset:3px}#next,#restart{background:#4f46e5;color:white;text-align:center;border:0}#next:disabled{opacity:.5}.correct{background:#dcfce7;color:#166534}.wrong{background:#fee2e2;color:#991b1b}#score{font-size:24px;font-weight:bold;color:#4338ca}[hidden]{display:none!important}
+</style></head><body><main><h1>Quick Quiz</h1><p id="progress"></p><progress id="bar" max="3" value="1"></progress><h2 id="question"></h2><div id="answers"></div><p id="feedback" role="status"></p><p id="score" role="status"></p><button id="next">Next Question</button><button id="restart" hidden>Restart Quiz</button></main><script>const questions=[{text:'Which tag is a heading?',choices:['h1','p','div'],answer:0},{text:'Which language styles a page?',choices:['CSS','SQL','C++'],answer:0},{text:'How many days in a week?',choices:['5','7','9'],answer:1}];
+let index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function render(){
+  const q=questions[index];
+  answered=false;
+  $('question').textContent=q.text;
+  $('progress').textContent=`Question ${index+1} of ${questions.length}`;
+  $('bar').value=index+1;
+  $('feedback').textContent='';
+  $('score').textContent='';
+  $('answers').replaceChildren();
+  $('next').disabled=true;
+  $('next').hidden=false;
+  $('restart').hidden=true;
+  q.choices.forEach((choice,i)=>{
+    const button=document.createElement('button');
+    button.textContent=choice;
+    button.onclick=()=>{
+      if(answered)return;
+      answered=true;
+      if(i===q.answer)score++;
+      $('feedback').textContent=i===q.answer?'Correct!':'Incorrect!';
+      [...$('answers').children].forEach((b,j)=>{
+        b.disabled=true;
+        if(j===q.answer)b.classList.add('correct');
+        else if(j===i)b.classList.add('wrong');
+      });
+      if(index===questions.length-1){
+        $('score').textContent=`Final score: ${score} / ${questions.length}`;
+        $('next').hidden=true;
+        $('restart').hidden=false;
+      }else $('next').disabled=false;
+    };
+    $('answers').append(button);
+  });
+}
+$('next').onclick=()=>{if(!answered||index>=questions.length-1)return;index++;render();};
+$('restart').onclick=()=>{index=0;score=0;render();};
+render();
+</script></body></html>
